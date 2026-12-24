@@ -24,6 +24,10 @@ bundle patch 只插入一行 Host 插件：
       name: dsh-real-host
 ```
 
+## 兼容性
+
+`engines.dsh` 声明的支持范围是 `^0.2.1-rc.1 || ^0.3.0-rc.5`；本版本在 `0.3.0-rc.5` 上实测通过。
+
 ## 配置
 
 这一行默认不需要配置。要改文本或位置，在 profile 的 `cordis.patch.yml` 里按 id 覆盖——`config` 是整体替换，不是深合并：
@@ -45,7 +49,7 @@ bundle patch 只插入一行 Host 插件：
 
 ## 实现
 
-只有一处：向 `ctx.systemPrompt` 注册名为 `deployment:user-precedence` 的段落，随插件卸载一起销毁。关掉插件后，下一次请求就不再带这句。插件自己不落任何文件；和别的段落一样，这句会出现在会话渲染出的系统提示词里，由 harness 记成 `system/message` 事件。
+只有一处：向 `ctx.systemPrompt` 注册名为 `deployment:user-precedence` 的段落，随插件卸载一起销毁。插件自己不落任何文件；和别的段落一样，这句会记录在会话的 `system/message` 事件里。DSH 0.3 起，这类事件只带章节状态而不是整段提示词：这句作为独立段落被接纳，之后的变更以章节更新发送。注销注册会撤回该段落，下一次请求会收到 harness 的退役通知；原文仍留在会话历史里，但不再生效，要彻底去掉旧文本需要新开会话或改写历史。DSH 0.2.x 下关掉插件后，后续请求不再由它贡献这个段落。
 
 作用范围：全局注册，profile 里所有 agent（含子 agent）都会带上这句——例外是把 persona 设成 `complete: true` 的 agent，那种 agent 的提示词只有它自己的 persona。
 
