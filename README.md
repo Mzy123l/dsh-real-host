@@ -26,7 +26,7 @@ The bundle patch inserts one Host row:
 
 ## Requirements
 
-Declared DSH support is `^0.2.1-rc.1 || ^0.3.0-rc.5` in `engines.dsh`; this release is verified on `0.3.0-rc.5`.
+Declared DSH support is `^0.2.1-rc.1 || ^0.3.0-rc.5 || ^0.4.0-rc.2` in `engines.dsh`; this release is verified on `0.4.0-rc.2`.
 
 ## Configuration
 
@@ -49,7 +49,7 @@ The row needs no configuration. To change the text or its position, override the
 
 ## How it works
 
-One `ctx.systemPrompt.section()` registration named `deployment:user-precedence`, disposed with the plugin. The plugin writes no files of its own; like every other prompt section, the rule is recorded in the session's `system/message` events. On DSH 0.3, those events carry section state rather than the whole prompt: the rule is admitted as its own section and later changes arrive as section updates. Disposing the registration withdraws the section; the next request receives the Harness's retirement notice, and the earlier text stays in the session history without applying. Removing that old text entirely requires a new session or rewriting history. On DSH 0.2.x, turning the plugin off stops contributing the section to subsequent requests.
+One `ctx.systemPrompt.section()` registration named `deployment:user-precedence`, disposed with the plugin. The plugin writes no files of its own; like every other prompt section, the rule is recorded in the session's `system/message` events. On DSH 0.3 and later, those events carry section state rather than the whole prompt: the rule is admitted as its own section and later changes arrive as section updates. Disposing the registration withdraws the section; the next request receives the Harness's retirement notice, and the earlier text stays in the session history without applying. Removing that old text entirely requires a new session or rewriting history. On DSH 0.2.x, turning the plugin off stops contributing the section to subsequent requests.
 
 Scope note: the rule is registered globally, so it applies to every agent in the profile, including subagents — except an agent whose persona sets `complete: true`, which replaces the whole prompt with that persona alone.
 
